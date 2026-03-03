@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egy-MediChain — Role Screens</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0f1e; --bg2:#0f1629; --bg3:#141d35; --surface:#1a2444;
+  --border:rgba(99,132,255,0.13); --border2:rgba(99,132,255,0.25);
+  --blue:#4f7cff; --blue-l:#7a9fff; --blue-g:rgba(79,124,255,0.22);
+  --teal:#00d4b8; --teal-g:rgba(0,212,184,0.18);
+  --amber:#ffb547; --amber-g:rgba(255,181,71,0.18);
+  --red:#ff4f6b; --red-g:rgba(255,79,107,0.18);
+  --green:#00e5a0; --green-g:rgba(0,229,160,0.15);
+  --purple:#b47aff; --gold:#ffd166;
+  --text:#e8eeff; --text2:#8a9cc8; --text3:#4f6090;
+  --fh:'Syne',sans-serif; --fb:'DM Sans',sans-serif; --fm:'DM Mono',monospace;
+  --r:12px; --rs:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:14px;}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--surface);border-radius:4px;}
+
+/* ─── ROLE SWITCHER NAV ─── */
+.role-nav{
+  position:fixed;top:0;left:0;right:0;z-index:300;
+  background:rgba(10,15,30,0.95);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:0;
+  padding:0 24px;height:52px;overflow-x:auto;
+}
+.role-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:0 18px;height:52px;
+  font-family:var(--fm);font-size:10px;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--text3);
+  cursor:pointer;border-bottom:2px solid transparent;
+  transition:all .18s;white-space:nowrap;border-top:none;border-left:none;border-right:none;
+  background:transparent;
+}
+.role-btn:hover{color:var(--text2);}
+.role-btn.active{color:var(--text);border-bottom-color:var(--blue);}
+.role-btn .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* ─── SCREEN ─── */
+.screen{display:none;min-height:100vh;padding-top:52px;}
+.screen.active{display:block;}
+
+/* ─── SHARED LAYOUT ─── */
+.sh{
+  display:grid;
+  grid-template-columns:240px 1fr;
+  grid-template-rows:60px 1fr;
+  min-height:calc(100vh - 52px);
+}
+
+/* topbar */
+.topbar{
+  grid-column:1/-1;
+  display:flex;align-items:center;
+  padding:0 24px;gap:16px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg2);
+}
+.tb-logo{display:flex;align-items:center;gap:10px;width:220px;}
+.tb-mark{
+  width:34px;height:34px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fh);font-weight:800;font-size:13px;color:#fff;
+  flex-shrink:0;
+}
+.tb-name{font-family:var(--fh);font-size:14px;font-weight:700;}
+.tb-role-tag{
+  font-family:var(--fm);font-size:9px;letter-spacing:1.2px;
+  text-transform:uppercase;padding:3px 10px;border-radius:20px;
+  border:1px solid;margin-left:auto;
+}
+.tb-user{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 12px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:var(--rs);
+}
+.tb-avatar{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fh);font-weight:700;font-size:10px;color:#fff;
+}
+.tb-uname{font-size:12px;font-weight:600;}
+.tb-urole{font-family:var(--fm);font-size:9px;letter-spacing:.5px;text-transform:uppercase;}
+
+/* sidebar */
+.side{
+  background:var(--bg2);border-right:1px solid var(--border);
+  padding:16px 10px;display:flex;flex-direction:column;gap:2px;
+  overflow-y:auto;
+}
+.s-sec{
+  font-family:var(--fm);font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text3);
+  padding:12px 10px 4px;
+}
+.s-link{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:var(--rs);
+  cursor:pointer;transition:all .15s;
+  border-left:2px solid transparent;
+}
+.s-link:hover{background:var(--bg3);}
+.s-link.active{border-left-color:var(--blue);background:rgba(79,124,255,0.08);}
+.s-link svg{width:14px;height:14px;stroke:var(--text3);flex-shrink:0;}
+.s-link.active svg{stroke:var(--blue-l);}
+.s-link span{font-size:12px;color:var(--text2);}
+.s-link.active span{color:var(--text);font-weight:500;}
+.s-badge{
+  margin-left:auto;font-family:var(--fm);font-size:9px;
+  padding:1px 6px;border-radius:20px;
+}
+.sb-r{background:rgba(255,79,107,0.12);color:var(--red);border:1px solid rgba(255,79,107,0.25);}
+.sb-a{background:rgba(255,181,71,0.1);color:var(--amber);border:1px solid rgba(255,181,71,0.22);}
+.sb-g{background:rgba(0,229,160,0.08);color:var(--green);border:1px solid rgba(0,229,160,0.2);}
+
+/* content */
+.content{padding:24px;overflow-y:auto;background:var(--bg);}
+
+/* ─── SHARED COMPONENTS ─── */
+.pg-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.pg-eye{font-family:var(--fm);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--blue-l);margin-bottom:5px;}
+.pg-title{font-family:var(--fh);font-size:24px;font-weight:700;line-height:1.1;}
+.pg-sub{font-size:12px;color:var(--text2);margin-top:4px;}
+.pg-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:var(--rs);
+  font-family:var(--fb);font-size:12px;font-weight:500;
+  cursor:pointer;transition:all .15s;border:none;
+}
+.btn svg{width:13px;height:13px;}
+.bp{background:var(--blue);color:#fff;box-shadow:0 4px 18px var(--blue-g);}
+.bp:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.bg_{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.bg_:hover{border-color:var(--blue);color:var(--text);}
+.bd{background:rgba(255,79,107,0.1);color:var(--red);border:1px solid rgba(255,79,107,0.25);}
+
+.krow{display:grid;gap:12px;margin-bottom:18px;}
+.k4{grid-template-columns:repeat(4,1fr);}
+.k3{grid-template-columns:repeat(3,1fr);}
+.k2{grid-template-columns:repeat(2,1fr);}
+
+.kcard{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px;position:relative;overflow:hidden;
+}
+.kcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kc-b::before{background:var(--blue);}
+.kc-t::before{background:var(--teal);}
+.kc-a::before{background:var(--amber);}
+.kc-r::before{background:var(--red);}
+.kc-g::before{background:var(--green);}
+.kc-p::before{background:var(--purple);}
+.ki{width:30px;height:30px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+.ki svg{width:14px;height:14px;}
+.ki-b{background:rgba(79,124,255,0.1);}  .ki-b svg{stroke:var(--blue);}
+.ki-t{background:rgba(0,212,184,0.1);}   .ki-t svg{stroke:var(--teal);}
+.ki-a{background:rgba(255,181,71,0.1);}  .ki-a svg{stroke:var(--amber);}
+.ki-r{background:rgba(255,79,107,0.1);}  .ki-r svg{stroke:var(--red);}
+.ki-g{background:rgba(0,229,160,0.1);}   .ki-g svg{stroke:var(--green);}
+.ki-p{background:rgba(180,122,255,0.1);} .ki-p svg{stroke:var(--purple);}
+.kv{font-family:var(--fh);font-size:24px;font-weight:700;color:var(--text);line-height:1;}
+.kv.r{color:var(--red);} .kv.a{color:var(--amber);} .kv.t{color:var(--teal);} .kv.g{color:var(--green);}
+.kl{font-size:11px;color:var(--text2);margin-top:5px;}
+.kd{font-family:var(--fm);font-size:9px;margin-top:4px;}
+.kd.up{color:var(--red);} .kd.dn{color:var(--green);} .kd.fl{color:var(--text3);}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.g31{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-bottom:16px;}
+.g13{display:grid;grid-template-columns:1fr 1.7fr;gap:16px;margin-bottom:16px;}
+.g1{margin-bottom:16px;}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--border);}
+.ct{font-family:var(--fh);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.ct svg{width:14px;height:14px;stroke:var(--blue);}
+.cm{display:flex;align-items:center;gap:8px;font-family:var(--fm);font-size:10px;color:var(--text3);}
+.tag{font-family:var(--fm);font-size:9px;padding:2px 8px;border-radius:20px;border:1px solid var(--border);color:var(--text2);background:var(--bg3);}
+.tag.live{background:rgba(0,229,160,0.07);border-color:rgba(0,229,160,0.2);color:var(--green);}
+.tag.warn{background:rgba(255,181,71,0.07);border-color:rgba(255,181,71,0.2);color:var(--amber);}
+.tag.ro{background:rgba(79,124,255,0.07);border-color:rgba(79,124,255,0.2);color:var(--blue-l);}
+
+table{width:100%;border-collapse:collapse;}
+thead th{background:var(--bg3);padding:9px 14px;font-family:var(--fm);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);font-weight:400;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+tbody tr{border-bottom:1px solid rgba(99,132,255,0.06);transition:background .1s;}
+tbody tr:hover{background:rgba(79,124,255,0.04);}
+tbody td{padding:9px 14px;font-size:12px;color:var(--text2);vertical-align:middle;}
+td.pr{color:var(--text);font-weight:500;}
+td.mo{font-family:var(--fm);font-size:10px;}
+td.hsh{font-family:var(--fm);font-size:10px;color:var(--blue-l);}
+.tr-r{background:rgba(255,79,107,0.04)!important;}
+.tr-a{background:rgba(255,181,71,0.03)!important;}
+
+.bdg{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-family:var(--fm);font-size:9px;letter-spacing:.4px;text-transform:uppercase;border:1px solid;white-space:nowrap;}
+.bdg::before{content:'';width:4px;height:4px;border-radius:50%;flex-shrink:0;}
+.bg{color:var(--green);border-color:rgba(0,229,160,0.25);background:rgba(0,229,160,0.08);} .bg::before{background:var(--green);}
+.br{color:var(--red);border-color:rgba(255,79,107,0.25);background:rgba(255,79,107,0.08);} .br::before{background:var(--red);}
+.ba{color:var(--amber);border-color:rgba(255,181,71,0.25);background:rgba(255,181,71,0.08);} .ba::before{background:var(--amber);}
+.bb{color:var(--blue-l);border-color:rgba(79,124,255,0.25);background:rgba(79,124,255,0.08);} .bb::before{background:var(--blue);}
+.bp2{color:var(--purple);border-color:rgba(180,122,255,0.25);background:rgba(180,122,255,0.08);} .bp2::before{background:var(--purple);}
+.bt{color:var(--teal);border-color:rgba(0,212,184,0.25);background:rgba(0,212,184,0.08);} .bt::before{background:var(--teal);}
+
+.alist{display:flex;flex-direction:column;}
+.aitem{display:flex;align-items:flex-start;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(99,132,255,0.06);cursor:pointer;transition:background .1s;}
+.aitem:hover{background:rgba(79,124,255,0.04);}
+.aitem:last-child{border-bottom:none;}
+.adot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.dr{background:var(--red);box-shadow:0 0 8px var(--red);}
+.da{background:var(--amber);}
+.db{background:var(--blue);}
+.abody{flex:1;min-width:0;}
+.atitle{font-size:12px;font-weight:500;color:var(--text);margin-bottom:3px;}
+.asub{font-family:var(--fm);font-size:9px;color:var(--text3);display:flex;gap:8px;flex-wrap:wrap;}
+.aright{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
+.atime{font-family:var(--fm);font-size:9px;color:var(--text3);}
+
+.ibar-row{display:flex;align-items:center;gap:10px;padding:9px 18px;border-bottom:1px solid rgba(99,132,255,0.06);}
+.ibar-row:last-child{border-bottom:none;}
+.ibar-name{font-size:11px;color:var(--text2);width:150px;flex-shrink:0;}
+.ibar-track{flex:1;height:5px;background:var(--bg3);border-radius:10px;overflow:hidden;}
+.ibar-fill{height:100%;border-radius:10px;transition:width 1.1s cubic-bezier(.4,0,.2,1);}
+.if-g{background:linear-gradient(90deg,var(--teal),var(--green));}
+.if-a{background:linear-gradient(90deg,var(--amber),#ff9500);}
+.if-r{background:linear-gradient(90deg,var(--red),#ff2244);}
+.ibar-pct{font-family:var(--fm);font-size:10px;width:34px;text-align:right;}
+.pc-g{color:var(--green);} .pc-a{color:var(--amber);} .pc-r{color:var(--red);}
+
+.steps{padding:18px;display:flex;flex-direction:column;}
+.step-r{display:flex;gap:12px;align-items:stretch;}
+.step-l{display:flex;flex-direction:column;align-items:center;width:20px;flex-shrink:0;}
+.sdot{width:10px;height:10px;border-radius:50%;border:2px solid;flex-shrink:0;margin-top:3px;}
+.s-ok{border-color:var(--green);background:rgba(0,229,160,0.15);}
+.s-w{border-color:var(--amber);background:rgba(255,181,71,0.15);}
+.s-r{border-color:var(--red);background:rgba(255,79,107,0.15);box-shadow:0 0 7px var(--red-g);}
+.s-b{border-color:var(--blue);background:rgba(79,124,255,0.12);}
+.sline{width:1.5px;flex:1;min-height:14px;background:repeating-linear-gradient(to bottom,var(--border) 0,var(--border) 4px,transparent 4px,transparent 8px);margin:2px auto;}
+.sbody{flex:1;padding-bottom:16px;}
+.step-r:last-child .sbody{padding-bottom:0;}
+.snum{font-family:var(--fm);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--blue-l);margin-bottom:2px;}
+.sentity{font-size:12px;font-weight:500;color:var(--text);}
+.smeta{font-family:var(--fm);font-size:9px;color:var(--text3);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ─── STAT MINI ROW ─── */
+.mini-stats{display:flex;border-bottom:1px solid var(--border);}
+.ms{flex:1;padding:12px 16px;border-right:1px solid var(--border);text-align:center;}
+.ms:last-child{border-right:none;}
+.ms-v{font-family:var(--fh);font-size:20px;font-weight:700;color:var(--text);line-height:1;}
+.ms-l{font-family:var(--fm);font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-top:4px;}
+
+/* ─── FORM ELEMENTS ─── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px;}
+.fg3{grid-template-columns:1fr 1fr 1fr;}
+.fgroup{display:flex;flex-direction:column;gap:5px;}
+.fgroup.full{grid-column:1/-1;}
+.flabel{font-family:var(--fm);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text2);}
+.finput{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rs);color:var(--text);
+  font-family:var(--fb);font-size:12px;
+  padding:8px 12px;outline:none;transition:border-color .18s;width:100%;
+}
+.finput:focus{border-color:var(--blue);}
+.fselect{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rs);color:var(--text);
+  font-family:var(--fb);font-size:12px;
+  padding:8px 12px;outline:none;cursor:pointer;width:100%;
+}
+.form-footer{display:flex;gap:8px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--border);}
+
+/* ─── PROGRESS STEP INDICATOR ─── */
+.prog-steps{display:flex;align-items:center;padding:16px 18px;gap:0;overflow-x:auto;}
+.ps{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.ps-dot{width:24px;height:24px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:9px;font-weight:500;}
+.ps-done{border-color:var(--green);background:rgba(0,229,160,0.12);color:var(--green);}
+.ps-active{border-color:var(--blue);background:rgba(79,124,255,0.15);color:var(--blue-l);}
+.ps-todo{border-color:var(--text3);background:transparent;color:var(--text3);}
+.ps-label{font-family:var(--fm);font-size:9px;color:var(--text2);white-space:nowrap;}
+.ps-line{width:32px;height:1px;background:var(--border);flex-shrink:0;margin:0 4px;}
+.ps-line.done{background:var(--green);}
+
+/* ─── QR BIG ─── */
+.qr-big{
+  width:160px;height:160px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--r);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;position:relative;overflow:hidden;
+}
+.qr-big::before{
+  content:'';position:absolute;inset:8px;
+  background:repeating-conic-gradient(var(--blue-g) 0% 25%,transparent 0% 50%) 0 0/16px 16px;
+  opacity:.3;
+}
+.qr-big svg{width:80px;height:80px;stroke:var(--blue);z-index:1;opacity:.7;}
+
+/* ─── CONSUMER PAGE ─── */
+.consumer-wrap{
+  min-height:calc(100vh - 52px);
+  display:flex;align-items:center;justify-content:center;
+  padding:40px 20px;
+  background: radial-gradient(ellipse 700px 500px at 50% 30%,rgba(79,124,255,0.07) 0%,transparent 70%);
+}
+.consumer-card{
+  max-width:520px;width:100%;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:20px;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,0.5);
+}
+.cns-top{
+  background:linear-gradient(135deg,rgba(79,124,255,0.12),rgba(0,212,184,0.08));
+  border-bottom:1px solid var(--border);
+  padding:32px 28px 24px;text-align:center;
+}
+.cns-logo{font-family:var(--fh);font-size:22px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.cns-sub{font-family:var(--fm);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal);}
+.cns-scan-area{
+  width:180px;height:180px;margin:24px auto 0;
+  border:2px dashed rgba(79,124,255,0.3);border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:rgba(79,124,255,0.04);cursor:pointer;transition:all .2s;
+}
+.cns-scan-area:hover{border-color:var(--blue);background:rgba(79,124,255,0.08);}
+.cns-scan-area svg{width:48px;height:48px;stroke:var(--blue-l);opacity:.6;}
+.cns-scan-hint{font-family:var(--fm);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);}
+.cns-or{font-family:var(--fm);font-size:10px;color:var(--text3);text-align:center;padding:16px 28px 0;}
+.cns-input-row{display:flex;gap:8px;padding:12px 28px;}
+.cns-body{padding:0 28px 28px;}
+.result-badge{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 16px;border-radius:var(--r);margin:16px 0;
+  border:1px solid;
+}
+.rb-ok{background:rgba(0,229,160,0.07);border-color:rgba(0,229,160,0.25);}
+.rb-fail{background:rgba(255,79,107,0.07);border-color:rgba(255,79,107,0.25);}
+.rb-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.rb-icon svg{width:18px;height:18px;}
+.rbi-ok{background:rgba(0,229,160,0.15);}  .rbi-ok svg{stroke:var(--green);}
+.rb-text{flex:1;}
+.rb-title{font-size:13px;font-weight:600;margin-bottom:2px;}
+.rb-title.ok{color:var(--green);}  .rb-title.fail{color:var(--red);}
+.rb-sub{font-size:11px;color:var(--text2);}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(99,132,255,0.07);}
+.detail-row:last-child{border-bottom:none;}
+.dk{font-size:11px;color:var(--text2);}
+.dv{font-family:var(--fm);font-size:10px;color:var(--text);}
+.chain-vis{display:flex;align-items:center;justify-content:center;gap:0;padding:14px;background:var(--bg3);border-radius:var(--rs);border:1px solid var(--border);margin:14px 0;overflow-x:auto;}
+.cv-node{text-align:center;padding:6px 8px;}
+.cv-dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--green);background:rgba(0,229,160,0.15);margin:0 auto 4px;}
+.cv-dot.cur{border-color:var(--teal);background:rgba(0,212,184,0.2);box-shadow:0 0 10px var(--teal-g);}
+.cv-label{font-family:var(--fm);font-size:7px;color:var(--text3);white-space:nowrap;}
+.cv-arr{color:var(--border2);font-size:14px;flex-shrink:0;}
+.checks{background:rgba(0,229,160,0.05);border:1px solid rgba(0,229,160,0.15);border-radius:var(--rs);padding:12px 14px;display:flex;flex-direction:column;gap:5px;}
+.chk{font-family:var(--fm);font-size:10px;color:var(--green);}
+.hotline{font-family:var(--fm);font-size:9px;color:var(--text3);text-align:center;margin-top:16px;line-height:1.7;}
+
+/* ─── MOBILE ─── */
+@media(max-width:768px){
+  .role-nav{padding:0 12px;}
+  .role-btn{padding:0 12px;font-size:9px;}
+  .sh{grid-template-columns:1fr;grid-template-rows:56px 1fr;}
+  .side{display:none;}
+  .topbar{padding:0 14px;grid-column:1/-1;}
+  .tb-logo{width:auto;}
+  .content{padding:14px;}
+  .krow.k4{grid-template-columns:repeat(2,1fr);}
+  .krow.k3{grid-template-columns:repeat(2,1fr);}
+  .g2,.g31,.g13{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .form-grid.fg3{grid-template-columns:1fr 1fr;}
+  .pg-title{font-size:19px;}
+  .tb-urole{display:none;}
+  table{min-width:500px;}
+  .tbl-wrap{overflow-x:auto;}
+  .kv{font-size:20px;}
+  .consumer-wrap{padding:20px 14px;align-items:flex-start;}
+  .cns-top{padding:24px 20px 18px;}
+  .cns-body{padding:0 20px 20px;}
+  .cns-input-row{padding:10px 20px;}
+  .cns-or{padding:12px 20px 0;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ ROLE SWITCHER ══════════ -->
+<nav class="role-nav">
+  <button class="role-btn active" onclick="show('moh')">
+    <div class="dot" style="background:#4f7cff"></div>Ministry of Health
+  </button>
+  <button class="role-btn" onclick="show('mfg')">
+    <div class="dot" style="background:#00d4b8"></div>Manufacturer
+  </button>
+  <button class="role-btn" onclick="show('wh')">
+    <div class="dot" style="background:#ffb547"></div>Warehouse
+  </button>
+  <button class="role-btn" onclick="show('phm')">
+    <div class="dot" style="background:#00e5a0"></div>Pharmacy
+  </button>
+  <button class="role-btn" onclick="show('cns')">
+    <div class="dot" style="background:#b47aff"></div>Consumer / QR Verify
+  </button>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 — MINISTRY OF HEALTH
+══════════════════════════════════════════ -->
+<div class="screen active" id="moh">
+  <div class="sh">
+    <!-- topbar -->
+    <div class="topbar">
+      <div class="tb-logo">
+        <div class="tb-mark" style="background:linear-gradient(135deg,#4f7cff,#7a9fff)">EM</div>
+        <div class="tb-name">Egy-MediChain</div>
+      </div>
+      <div class="tb-role-tag" style="color:#4f7cff;border-color:rgba(79,124,255,0.3);background:rgba(79,124,255,0.08)">Ministry of Health · Admin</div>
+      <div style="display:flex;gap:8px;margin-left:auto;align-items:center">
+        <div style="display:flex;align-items:center;gap:5px;font-family:var(--fm);font-size:9px;color:var(--green)">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite"></div>
+          SignalR Live
+        </div>
+        <div class="tb-user">
+          <div class="tb-avatar" style="background:linear-gradient(135deg,#4f7cff,#b47aff)">AE</div>
+          <div>
+            <div class="tb-uname">Asmaa ELnagar</div>
+            <div class="tb-urole" style="color:var(--blue-l)">MOH Admin</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- sidebar -->
+    <div class="side">
+      <div class="s-sec">Overview</div>
+      <div class="s-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </div>
+      <div class="s-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Analytics</span>
+      </div>
+      <div class="s-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Alerts</span><div class="s-badge sb-r">7</div>
+      </div>
+      <div class="s-sec">Registry</div>
+      <div class="s-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Medicine Registry</span><div class="s-badge sb-a">3</div>
+      </div>
+      <div class="s-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Audit Trail</span><div class="s-badge sb-g">Read-only</div>
+      </div>
+      <div class="s-sec">Enforcement</div>
+      <div class="s-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Violations</span><div class="s-badge sb-r">4</div>
+      </div>
+      <div class="s-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Licensed Entities</span>
+      </div>
+    </div>
+    <!-- content -->
+    <div class="content">
+      <div class="pg-head">
+        <div>
+          <div class="pg-eye">Ministry of Health · Regulatory Dashboard</div>
+          <div class="pg-title">National Supply Chain Overview</div>
+          <div class="pg-sub">Real-time governance · FR-07 Analytics · Session: MOH-ADM-04291</div>
+        </div>
+        <div class="pg-acts">
+          <button class="btn bg_"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round"/></svg>Export</button>
+          <button class="btn bp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"/></svg>Refresh</button>
+        </div>
+      </div>
+      <div class="krow k4">
+        <div class="kcard kc-b"><div class="ki ki-b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv">14,872</div><div class="kl">Registered Medicines</div><div class="kd fl">↔ National registry</div></div>
+        <div class="kcard kc-r"><div class="ki ki-r"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv r">4</div><div class="kl">Active Violations</div><div class="kd up">↑ 2 critical</div></div>
+        <div class="kcard kc-a"><div class="ki ki-a"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv a">38</div><div class="kl">Pending Approvals</div><div class="kd up">↑ 5 since yesterday</div></div>
+        <div class="kcard kc-t"><div class="ki ki-t"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv t">2,194</div><div class="kl">Transfers Today</div><div class="kd dn">↓ Normal volume</div></div>
+      </div>
+      <div class="g31">
+        <div class="card">
+          <div class="ch"><div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>Active Violations & Alerts</div><div class="cm"><div class="tag live">● Live</div>7 open</div></div>
+          <div class="alist">
+            <div class="aitem"><div class="adot dr"></div><div class="abody"><div class="atitle">Monopolization — Amoxicillin 500mg · WH-007</div><div class="asub"><span>REG: EGY-MFG-00441</span><span>12,500 units withheld</span></div></div><div class="aright"><div class="atime">14:21</div><div class="bdg br">Critical</div></div></div>
+            <div class="aitem"><div class="adot dr"></div><div class="abody"><div class="atitle">Counterfeit Serial at PHM-GZA-1832</div><div class="asub"><span>Batch: BCH-2025-AM-0092</span><span>Hash mismatch</span></div></div><div class="aright"><div class="atime">13:58</div><div class="bdg br">Critical</div></div></div>
+            <div class="aitem"><div class="adot da"></div><div class="abody"><div class="atitle">Stock Below Threshold — Insulin Glargine</div><div class="asub"><span>Upper Egypt</span><span>14 days remaining</span></div></div><div class="aright"><div class="atime">13:30</div><div class="bdg ba">Warning</div></div></div>
+            <div class="aitem"><div class="adot da"></div><div class="abody"><div class="atitle">Unregistered Distributor Blocked · WH-019</div><div class="asub"><span>Route: WH-019 → PHM-ALX-0055</span><span>4 serials</span></div></div><div class="aright"><div class="atime">12:44</div><div class="bdg ba">Warning</div></div></div>
+            <div class="aitem"><div class="adot db"></div><div class="abody"><div class="atitle">License Application — Delta Pharma S.A.E.</div><div class="asub"><span>MFG-DELTA-2025-0038</span><span>Awaiting review</span></div></div><div class="aright"><div class="atime">09:00</div><div class="bdg bb">Review</div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" style="stroke:var(--teal)"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Chain Trace</div><div class="cm tag">BCH-2025-AM-0092</div></div>
+          <div class="steps">
+            <div class="step-r"><div class="step-l"><div class="sdot s-ok"></div><div class="sline"></div></div><div class="sbody"><div class="snum">01 · Manufacture</div><div class="sentity">EIPICO — East Pharma</div><div class="smeta"><span>EGY-MFG-00441</span><span style="color:var(--green)">✓ OK</span></div></div></div>
+            <div class="step-r"><div class="step-l"><div class="sdot s-ok"></div><div class="sline"></div></div><div class="sbody"><div class="snum">02 · QC Release</div><div class="sentity">Central Lab — MOH</div><div class="smeta"><span>QC-2025-014521</span><span style="color:var(--green)">✓ Passed</span></div></div></div>
+            <div class="step-r"><div class="step-l"><div class="sdot s-ok"></div><div class="sline"></div></div><div class="sbody"><div class="snum">03 · Warehouse</div><div class="sentity">Cairo Central WH-007</div><div class="smeta"><span>EGY-WH-00119</span><span style="color:var(--green)">✓ OK</span></div></div></div>
+            <div class="step-r"><div class="step-l"><div class="sdot s-w"></div><div class="sline"></div></div><div class="sbody"><div class="snum">04 · Distribution</div><div class="sentity">WH-007 Hold</div><div class="smeta"><span style="color:var(--amber)">⚠ Monopoly detected</span></div></div></div>
+            <div class="step-r"><div class="step-l"><div class="sdot s-r"></div></div><div class="sbody"><div class="snum">05 · Dispense</div><div class="sentity" style="color:var(--red)">Counterfeit Flagged</div><div class="smeta"><span>PHM-GZA-1832</span><span style="color:var(--red)">Hash mismatch</span></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card g1">
+        <div class="ch"><div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>Recent Transactions — FR-04</div><div class="cm"><div class="tag live">● 2,194 today</div></div></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>TX Hash</th><th>Time</th><th>Medicine</th><th>Batch</th><th>From</th><th>To</th><th>Qty</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr class="tr-r"><td class="hsh">0x4f2a...c8e1</td><td>14:21</td><td class="pr">Amoxicillin 500mg</td><td class="mo">BCH-2025-AM-0092</td><td>WH-007</td><td style="color:var(--red)">HOLD</td><td style="color:var(--red)">12,500</td><td><div class="bdg br">Flagged</div></td></tr>
+            <tr class="tr-r"><td class="hsh">0x7b9c...11fa</td><td>13:58</td><td class="pr">Amoxicillin 500mg</td><td class="mo">BCH-2025-AM-0092</td><td>WH-007</td><td>PHM-1832</td><td>240</td><td><div class="bdg br">Counterfeit</div></td></tr>
+            <tr class="tr-a"><td class="hsh">0x2e1d...9a4c</td><td>13:30</td><td class="pr">Insulin Glargine</td><td class="mo">BCH-2025-IN-0321</td><td>MFG-00182</td><td>WH-029</td><td>5,000</td><td><div class="bdg ba">Low Stock</div></td></tr>
+            <tr><td class="hsh">0x5c8b...3d70</td><td>12:10</td><td class="pr">Paracetamol 500mg</td><td class="mo">BCH-2025-PC-0874</td><td>MFG-00441</td><td>WH-003</td><td>50,000</td><td><div class="bdg bg">Confirmed</div></td></tr>
+            <tr><td class="hsh">0x19de...bb42</td><td>11:55</td><td class="pr">Atorvastatin 20mg</td><td class="mo">BCH-2025-AT-0290</td><td>WH-011</td><td>PHM-1044</td><td>1,200</td><td><div class="bdg bg">Confirmed</div></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2 — MANUFACTURER
+══════════════════════════════════════════ -->
+<div class="screen" id="mfg">
+  <div class="sh">
+    <div class="topbar">
+      <div class="tb-logo">
+        <div class="tb-mark" style="background:linear-gradient(135deg,#00d4b8,#4f7cff)">EM</div>
+        <div class="tb-name">Egy-MediChain</div>
+      </div>
+      <div class="tb-role-tag" style="color:var(--teal);border-color:rgba(0,212,184,0.3);background:rgba(0,212,184,0.08)">Manufacturer Portal</div>
+      <div style="margin-left:auto" class="tb-user">
+        <div class="tb-avatar" style="background:linear-gradient(135deg,#00d4b8,#4f7cff)">EI</div>
+        <div><div class="tb-uname">EIPICO Corp.</div><div class="tb-urole" style="color:var(--teal)">LIC: EGY-MFG-00441</div></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="s-sec">Operations</div>
+      <div class="s-link active"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Register Medicine</span></div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Create Batch</span><div class="s-badge sb-a">New</div></div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Serial Numbers</span></div>
+      <div class="s-sec">Transfers</div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Send to Warehouse</span></div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>My Batches</span></div>
+      <div class="s-sec">Compliance</div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>My Licenses</span></div>
+    </div>
+    <div class="content">
+      <div class="pg-head">
+        <div>
+          <div class="pg-eye">Manufacturer Portal — EIPICO</div>
+          <div class="pg-title">Production Dashboard</div>
+          <div class="pg-sub">Manage medicines, batches & serial numbers · FR-01 · FR-02 · FR-03</div>
+        </div>
+        <div class="pg-acts">
+          <button class="btn bg_"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" stroke-linecap="round" stroke-linejoin="round"/></svg>New Batch</button>
+          <button class="btn bp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>Register Medicine</button>
+        </div>
+      </div>
+      <div class="krow k4">
+        <div class="kcard kc-b"><div class="ki ki-b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv">127</div><div class="kl">Registered Medicines</div><div class="kd fl">↔ My portfolio</div></div>
+        <div class="kcard kc-t"><div class="ki ki-t"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv t">43</div><div class="kl">Active Batches</div><div class="kd fl">This quarter</div></div>
+        <div class="kcard kc-a"><div class="ki ki-a"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv a">2</div><div class="kl">Pending Approvals</div><div class="kd fl">Awaiting MOH</div></div>
+        <div class="kcard kc-g"><div class="ki ki-g"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv g">1.2M</div><div class="kl">Serials Issued</div><div class="kd dn">↓ FR-03 compliant</div></div>
+      </div>
+
+      <!-- Register Medicine Form -->
+      <div class="card g1">
+        <div class="ch"><div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>Register New Medicine — FR-01</div><div class="cm"><div class="tag warn">Requires MOH Approval</div></div></div>
+        <div class="prog-steps">
+          <div class="ps"><div class="ps-dot ps-done">✓</div><div class="ps-label">Basic Info</div></div>
+          <div class="ps-line done"></div>
+          <div class="ps"><div class="ps-dot ps-active">2</div><div class="ps-label">Composition</div></div>
+          <div class="ps-line"></div>
+          <div class="ps"><div class="ps-dot ps-todo">3</div><div class="ps-label">Dosage & Form</div></div>
+          <div class="ps-line"></div>
+          <div class="ps"><div class="ps-dot ps-todo">4</div><div class="ps-label">Documents</div></div>
+          <div class="ps-line"></div>
+          <div class="ps"><div class="ps-dot ps-todo">5</div><div class="ps-label">Submit</div></div>
+        </div>
+        <div class="form-grid">
+          <div class="fgroup"><div class="flabel">Medicine Name (Arabic)</div><input class="finput" type="text" placeholder="أموكسيسيلين"></div>
+          <div class="fgroup"><div class="flabel">Medicine Name (English)</div><input class="finput" type="text" placeholder="Amoxicillin" value="Amoxicillin"></div>
+          <div class="fgroup"><div class="flabel">Active Ingredient</div><input class="finput" type="text" placeholder="Amoxicillin Trihydrate" value="Amoxicillin Trihydrate"></div>
+          <div class="fgroup"><div class="flabel">Strength</div><input class="finput" type="text" placeholder="500mg" value="500mg"></div>
+          <div class="fgroup"><div class="flabel">Dosage Form</div><select class="fselect"><option>Capsules</option><option>Tablets</option><option>Syrup</option><option>Injection</option></select></div>
+          <div class="fgroup"><div class="flabel">Registration Number</div><input class="finput" type="text" placeholder="EGY-DRG-..." value="EGY-DRG-14-2019-0044"></div>
+          <div class="fgroup full"><div class="flabel">Manufacturer Address</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+              <input class="finput" placeholder="Street" value="10 Salah Salem St.">
+              <input class="finput" placeholder="City" value="Cairo">
+              <input class="finput" placeholder="Governorate" value="Cairo">
+            </div>
+          </div>
+        </div>
+        <div class="form-footer"><button class="btn bg_">Save Draft</button><button class="btn bp">Next Step →</button></div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" stroke-linecap="round" stroke-linejoin="round"/></svg>My Recent Batches — FR-02</div><div class="tag ro">RemainingDays: computed</div></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Batch Number</th><th>Medicine</th><th>Manufactured</th><th>Expiry</th><th>Remaining Days</th><th>Qty</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="mo">BCH-2025-AM-0092</td><td class="pr">Amoxicillin 500mg</td><td>2025-01-12</td><td>2027-01-12</td><td class="mo" style="color:var(--green)">679 days</td><td>50,000</td><td><div class="bdg bg">Released</div></td></tr>
+            <tr><td class="mo">BCH-2025-PC-0874</td><td class="pr">Paracetamol 500mg</td><td>2025-02-01</td><td>2027-02-01</td><td class="mo" style="color:var(--green)">699 days</td><td>100,000</td><td><div class="bdg bt">In Transit</div></td></tr>
+            <tr class="tr-a"><td class="mo">BCH-2025-EX-0021</td><td class="pr">Aspirin 100mg</td><td>2024-12-01</td><td>2025-04-01</td><td class="mo" style="color:var(--red)">29 days</td><td>20,000</td><td><div class="bdg ba">Near Expiry</div></td></tr>
+            <tr><td class="mo">BCH-2025-AT-0290</td><td class="pr">Atorvastatin 20mg</td><td>2025-01-20</td><td>2027-01-20</td><td class="mo" style="color:var(--green)">687 days</td><td>30,000</td><td><div class="bdg bg">Released</div></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3 — WAREHOUSE
+══════════════════════════════════════════ -->
+<div class="screen" id="wh">
+  <div class="sh">
+    <div class="topbar">
+      <div class="tb-logo">
+        <div class="tb-mark" style="background:linear-gradient(135deg,#ffb547,#ff9500)">EM</div>
+        <div class="tb-name">Egy-MediChain</div>
+      </div>
+      <div class="tb-role-tag" style="color:var(--amber);border-color:rgba(255,181,71,0.3);background:rgba(255,181,71,0.08)">Warehouse Portal</div>
+      <div style="margin-left:auto" class="tb-user">
+        <div class="tb-avatar" style="background:linear-gradient(135deg,#ffb547,#ff6b00)">WH</div>
+        <div><div class="tb-uname">Cairo Central WH-007</div><div class="tb-urole" style="color:var(--amber)">LIC: EGY-WH-00119</div></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="s-sec">Inventory</div>
+      <div class="s-link active"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round"/></svg><span>My Inventory</span></div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Receive Batches</span><div class="s-badge sb-a">3 new</div></div>
+      <div class="s-sec">Transfers</div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Send to Pharmacy</span></div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Transfer History</span></div>
+      <div class="s-sec">Reports</div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Discrepancy Report</span></div>
+    </div>
+    <div class="content">
+      <div class="pg-head">
+        <div>
+          <div class="pg-eye">Warehouse Portal — Cairo Central WH-007</div>
+          <div class="pg-title">Inventory & Distribution</div>
+          <div class="pg-sub">Receive · Store · Dispatch · FR-04 · FR-05 Real-time alerts</div>
+        </div>
+        <div class="pg-acts">
+          <button class="btn bg_"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round"/></svg>Receive Batch</button>
+          <button class="btn bp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>Send to Pharmacy</button>
+        </div>
+      </div>
+      <div class="krow k4">
+        <div class="kcard kc-a"><div class="ki ki-a"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv a">284,500</div><div class="kl">Units in Stock</div><div class="kd fl">Across 34 SKUs</div></div>
+        <div class="kcard kc-r"><div class="ki ki-r"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv r">3</div><div class="kl">Below Threshold</div><div class="kd up">↑ Need restock</div></div>
+        <div class="kcard kc-t"><div class="ki ki-t"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv t">47</div><div class="kl">Transfers Today</div><div class="kd dn">↓ Normal</div></div>
+        <div class="kcard kc-a"><div class="ki ki-a"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv a">6</div><div class="kl">Near Expiry</div><div class="kd up">Within 30 days</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="ch"><div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" style="stroke:var(--amber)"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round"/></svg>Stock Levels — FR-05</div><div class="tag live">● MinThreshold Monitor</div></div>
+          <div>
+            <div class="ibar-row"><div class="ibar-name">Amoxicillin 500mg</div><div class="ibar-track"><div class="ibar-fill if-r" style="width:0%" data-w="18%"></div></div><div class="ibar-pct pc-r">18%</div></div>
+            <div class="ibar-row"><div class="ibar-name">Insulin Glargine</div><div class="ibar-track"><div class="ibar-fill if-a" style="width:0%" data-w="34%"></div></div><div class="ibar-pct pc-a">34%</div></div>
+            <div class="ibar-row"><div class="ibar-name">Azithromycin 250mg</div><div class="ibar-track"><div class="ibar-fill if-r" style="width:0%" data-w="9%"></div></div><div class="ibar-pct pc-r">9%</div></div>
+            <div class="ibar-row"><div class="ibar-name">Atorvastatin 20mg</div><div class="ibar-track"><div class="ibar-fill if-a" style="width:0%" data-w="41%"></div></div><div class="ibar-pct pc-a">41%</div></div>
+            <div class="ibar-row"><div class="ibar-name">Paracetamol 500mg</div><div class="ibar-track"><div class="ibar-fill if-g" style="width:0%" data-w="82%"></div></div><div class="ibar-pct pc-g">82%</div></div>
+            <div class="ibar-row"><div class="ibar-name">Omeprazole 20mg</div><div class="ibar-track"><div class="ibar-fill if-g" style="width:0%" data-w="88%"></div></div><div class="ibar-pct pc-g">88%</div></div>
+            <div class="ibar-row"><div class="ibar-name">Metformin 1000mg</div><div class="ibar-track"><div class="ibar-fill if-g" style="width:0%" data-w="71%"></div></div><div class="ibar-pct pc-g">71%</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>Send to Pharmacy — FR-04</div></div>
+          <div class="form-grid">
+            <div class="fgroup full"><div class="flabel">Select Medicine Batch</div><select class="fselect"><option>BCH-2025-AM-0092 — Amoxicillin 500mg</option><option>BCH-2025-PC-0874 — Paracetamol 500mg</option><option>BCH-2025-AT-0290 — Atorvastatin 20mg</option></select></div>
+            <div class="fgroup"><div class="flabel">Destination Pharmacy</div><select class="fselect"><option>PHM-CAI-0044 — El Ezaby Pharmacy</option><option>PHM-GZA-1832 — Seif Pharmacy</option><option>PHM-ALX-0055 — Alex Pharma</option></select></div>
+            <div class="fgroup"><div class="flabel">Quantity (Units)</div><input class="finput" type="number" placeholder="0" value="500"></div>
+            <div class="fgroup full"><div class="flabel">Serial Range</div><div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center"><input class="finput" placeholder="From SN" value="EGY-SN-2025-AM-00290001"><span style="color:var(--text3);font-size:12px">→</span><input class="finput" placeholder="To SN" value="EGY-SN-2025-AM-00290500"></div></div>
+          </div>
+          <div class="form-footer"><button class="btn bg_">Cancel</button><button class="btn bp">Confirm Transfer</button></div>
+          <div style="padding:12px 18px;border-top:1px solid var(--border);font-family:var(--fm);font-size:9px;color:var(--text3)">TX will be hashed (SHA-256) and recorded on-chain · Immutable after confirm</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 4 — PHARMACY
+══════════════════════════════════════════ -->
+<div class="screen" id="phm">
+  <div class="sh">
+    <div class="topbar">
+      <div class="tb-logo">
+        <div class="tb-mark" style="background:linear-gradient(135deg,#00e5a0,#00b47a)">EM</div>
+        <div class="tb-name">Egy-MediChain</div>
+      </div>
+      <div class="tb-role-tag" style="color:var(--green);border-color:rgba(0,229,160,0.3);background:rgba(0,229,160,0.07)">Pharmacy Portal</div>
+      <div style="margin-left:auto" class="tb-user">
+        <div class="tb-avatar" style="background:linear-gradient(135deg,#00e5a0,#00b47a)">EZ</div>
+        <div><div class="tb-uname">El Ezaby — PHM-CAI-0044</div><div class="tb-urole" style="color:var(--green)">SYN: EGY-SYN-00877</div></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="s-sec">Operations</div>
+      <div class="s-link active"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Receive Stock</span><div class="s-badge sb-g">2 pending</div></div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 3.5V16M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Scan & Dispense</span></div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Current Stock</span></div>
+      <div class="s-sec">Reports</div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Report Suspicious</span></div>
+      <div class="s-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Dispensing Log</span></div>
+    </div>
+    <div class="content">
+      <div class="pg-head">
+        <div>
+          <div class="pg-eye">Pharmacy Portal — El Ezaby · PHM-CAI-0044</div>
+          <div class="pg-title">Dispensing & Verification</div>
+          <div class="pg-sub">Receive · Scan QR · Dispense · Report · FR-06 Verification</div>
+        </div>
+        <div class="pg-acts">
+          <button class="btn bg_"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>Report Issue</button>
+          <button class="btn bp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 3.5V16M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6z" stroke-linecap="round" stroke-linejoin="round"/></svg>Scan QR</button>
+        </div>
+      </div>
+      <div class="krow k4">
+        <div class="kcard kc-g"><div class="ki ki-g"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv g">4,820</div><div class="kl">Units in Stock</div><div class="kd fl">Across 28 SKUs</div></div>
+        <div class="kcard kc-b"><div class="ki ki-b"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 3.5V16M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv">312</div><div class="kl">Dispensed Today</div><div class="kd dn">All verified</div></div>
+        <div class="kcard kc-a"><div class="ki ki-a"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv a">2</div><div class="kl">Pending Receipts</div><div class="kd fl">From warehouse</div></div>
+        <div class="kcard kc-r"><div class="ki ki-r"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="kv r">1</div><div class="kl">Suspicious Scan</div><div class="kd up">Reported to MOH</div></div>
+      </div>
+      <div class="g2">
+        <!-- QR Scan Panel -->
+        <div class="card">
+          <div class="ch"><div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 3.5V16M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6z" stroke-linecap="round" stroke-linejoin="round"/></svg>Scan & Verify — FR-06</div><div class="tag live">● Real-time</div></div>
+          <div style="display:flex;gap:20px;padding:18px;align-items:flex-start;flex-wrap:wrap">
+            <div class="qr-big"></div>
+            <div style="flex:1;min-width:180px">
+              <div style="font-family:var(--fm);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:8px">Or enter serial number</div>
+              <div style="display:flex;gap:6px;margin-bottom:14px">
+                <input class="finput" style="flex:1" placeholder="EGY-SN-2025-..." value="EGY-SN-2025-AM-00294182">
+                <button class="btn bp" style="padding:8px 14px;white-space:nowrap">Verify</button>
+              </div>
+              <!-- Verified Result -->
+              <div style="background:rgba(0,229,160,0.06);border:1px solid rgba(0,229,160,0.2);border-radius:var(--rs);padding:12px">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+                  <div style="width:28px;height:28px;border-radius:50%;background:rgba(0,229,160,0.15);display:flex;align-items:center;justify-content:center">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                  <div style="font-size:13px;font-weight:600;color:var(--green)">Chain Verified</div>
+                </div>
+                <div style="font-family:var(--fm);font-size:10px;color:var(--text2);line-height:1.9">
+                  <div>Drug: <span style="color:var(--text)">Amoxicillin 500mg</span></div>
+                  <div>Batch: <span style="color:var(--text)">BCH-2025-AM-0092</span></div>
+                  <div>MFG: <span style="color:var(--text)">EIPICO (EGY-MFG-00441)</span></div>
+                  <div>Expiry: <span style="color:var(--green)">Jan 2027</span></div>
+                  <div>Status: <span style="color:var(--green)">Authentic ✓</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Incoming -->
+        <div class="card">
+          <div class="ch"><div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round"/></svg>Pending Receipts</div><div class="bdg ba">2 awaiting</div></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Batch</th><th>Medicine</th><th>From WH</th><th>Qty</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td class="mo">BCH-2025-AM-0092</td><td class="pr">Amoxicillin 500mg</td><td>WH-007</td><td>500</td><td><div style="display:flex;gap:4px"><button class="btn bp" style="padding:4px 10px;font-size:10px">Accept</button><button class="btn bd" style="padding:4px 10px;font-size:10px">Reject</button></div></td></tr>
+              <tr><td class="mo">BCH-2025-OM-0445</td><td class="pr">Omeprazole 20mg</td><td>WH-011</td><td>200</td><td><div style="display:flex;gap:4px"><button class="btn bp" style="padding:4px 10px;font-size:10px">Accept</button><button class="btn bd" style="padding:4px 10px;font-size:10px">Reject</button></div></td></tr>
+            </tbody>
+          </table></div>
+          <div class="ch" style="margin-top:4px"><div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round"/></svg>Today's Dispensing Log</div></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Serial</th><th>Medicine</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="hsh">EGY-SN-…00294182</td><td class="pr">Amoxicillin 500mg</td><td>14:05</td><td><div class="bdg bg">Verified</div></td></tr>
+              <tr><td class="hsh">EGY-SN-…00291033</td><td class="pr">Paracetamol 500mg</td><td>13:47</td><td><div class="bdg bg">Verified</div></td></tr>
+              <tr class="tr-r"><td class="hsh">EGY-SN-…00099001</td><td class="pr">Amoxicillin 500mg</td><td>13:58</td><td><div class="bdg br">Counterfeit</div></td></tr>
+              <tr><td class="hsh">EGY-SN-…00291120</td><td class="pr">Atorvastatin 20mg</td><td>12:30</td><td><div class="bdg bg">Verified</div></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 5 — CONSUMER (QR VERIFY)
+══════════════════════════════════════════ -->
+<div class="screen" id="cns">
+  <div class="consumer-wrap">
+    <div class="consumer-card">
+      <div class="cns-top">
+        <div class="cns-logo">Egy-MediChain</div>
+        <div class="cns-sub">Public Medicine Verification — FR-06</div>
+        <div class="cns-scan-area">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 3.5V16M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="cns-scan-hint">Tap to scan QR code</div>
+        </div>
+      </div>
+      <div class="cns-or">— or enter serial number manually —</div>
+      <div class="cns-input-row">
+        <input class="finput" style="flex:1" placeholder="EGY-SN-2025-..." value="EGY-SN-2025-AM-00294182">
+        <button class="btn bp">Verify</button>
+      </div>
+      <div class="cns-body">
+        <!-- Result -->
+        <div class="result-badge rb-ok">
+          <div class="rb-icon rbi-ok"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="rb-text">
+            <div class="rb-title ok">Product Verified — Authentic</div>
+            <div class="rb-sub">Registered in national drug registry · Chain intact</div>
+          </div>
+        </div>
+        <div class="detail-row"><div class="dk">Medicine Name</div><div class="dv">Amoxicillin 500mg</div></div>
+        <div class="detail-row"><div class="dk">Manufacturer</div><div class="dv">EIPICO East Pharma</div></div>
+        <div class="detail-row"><div class="dk">Batch Number</div><div class="dv">BCH-2025-AM-0092</div></div>
+        <div class="detail-row"><div class="dk">License No.</div><div class="dv">EGY-MFG-00441 ✓</div></div>
+        <div class="detail-row"><div class="dk">Expiry Date</div><div class="dv" style="color:var(--green)">January 2027</div></div>
+        <div class="detail-row"><div class="dk">Verified At</div><div class="dv">2025-03-03 · 14:38 UTC+2</div></div>
+        <div class="chain-vis">
+          <div class="cv-node"><div class="cv-dot"></div><div class="cv-label">MANUFACTURER</div></div>
+          <div class="cv-arr">→</div>
+          <div class="cv-node"><div class="cv-dot"></div><div class="cv-label">QC RELEASE</div></div>
+          <div class="cv-arr">→</div>
+          <div class="cv-node"><div class="cv-dot"></div><div class="cv-label">WAREHOUSE</div></div>
+          <div class="cv-arr">→</div>
+          <div class="cv-node"><div class="cv-dot cur"></div><div class="cv-label" style="color:var(--teal)">YOU ARE HERE</div></div>
+        </div>
+        <div class="checks">
+          <div class="chk">✓ Registered in national drug registry</div>
+          <div class="chk">✓ Manufacturer license active (EGY-MFG-00441)</div>
+          <div class="chk">✓ Not reported as counterfeit</div>
+          <div class="chk">✓ Supply chain integrity intact</div>
+          <div class="chk">✓ QC Certificate: QC-2025-014521</div>
+        </div>
+        <div class="hotline">
+          Powered by Egy-MediChain · Ministry of Health · Arab Republic of Egypt<br>
+          Report suspicious medicines: <strong style="color:var(--text2)">08008880088</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.menu-btn{display:none;}
+</style>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  animateBars();
+}
+
+function animateBars() {
+  setTimeout(() => {
+    document.querySelectorAll('[data-w]').forEach(el => {
+      el.style.width = el.dataset.w;
+    });
+  }, 150);
+}
+
+// nav links
+document.querySelectorAll('.s-link').forEach(l => {
+  l.addEventListener('click', function() {
+    this.closest('.side').querySelectorAll('.s-link').forEach(x => x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+window.addEventListener('load', animateBars);
+</script>
+</body>
+</html>
